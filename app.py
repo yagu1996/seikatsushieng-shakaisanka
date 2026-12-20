@@ -5,6 +5,12 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 # ------------------------------------------------------------------------------
+# 教員用設定：Google Classroom の起動URL
+# ※ 特定のクラスや課題ページを直接開きたい場合は、下のURLを書き換えてください。
+# ------------------------------------------------------------------------------
+GOOGLE_CLASSROOM_URL = "https://classroom.google.com/"
+
+# ------------------------------------------------------------------------------
 # Page Config (Must be first Streamlit command)
 # ------------------------------------------------------------------------------
 st.set_page_config(
@@ -30,6 +36,31 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stHeader"], .main,
 p, span, div, label, li, h1, h2, h3, h4, h5, h6 {
     color: #111111 !important;
 }
+/* App Header (High Contrast White Text on Deep Teal) */
+.app-header {
+    background-color: #0F4C5C !important;
+    color: #FFFFFF !important;
+    padding: 18px 20px !important;
+    border-radius: 12px !important;
+    margin-bottom: 12px !important;
+    border-bottom: 4px solid #E36414 !important;
+}
+.app-header, .app-header div, .app-header h2, .app-header span, .app-header ruby {
+    color: #FFFFFF !important;
+}
+.app-header .app-header-sub {
+    font-size: 0.92rem !important;
+    color: #E0F2FE !important;
+    margin-bottom: 6px !important;
+}
+.app-header .app-header-sub ruby {
+    color: #E0F2FE !important;
+}
+.app-header rt {
+    color: #E0F2FE !important;
+    font-weight: 500 !important;
+}
+
 /* Ruby styling */
 ruby {
     ruby-align: center;
@@ -65,7 +96,7 @@ div[role="radiogroup"] label {
     margin-bottom: 6px !important;
     color: #111111 !important;
 }
-/* Buttons */
+/* Standard Buttons */
 .stButton > button, .stDownloadButton > button {
     background-color: #0F4C5C !important;
     color: #FFFFFF !important;
@@ -80,6 +111,34 @@ div[role="radiogroup"] label {
 }
 .stButton > button:hover, .stDownloadButton > button:hover {
     background-color: #0B3A47 !important;
+}
+/* Google Classroom Launch Button (High Visibility Green) */
+[data-testid="stLinkButton"] a, .gc-launch-btn {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    background-color: #1E8E3E !important;
+    color: #FFFFFF !important;
+    border: 2px solid #137333 !important;
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+    font-size: 1.02rem !important;
+    padding: 0.65rem 1.1rem !important;
+    text-decoration: none !important;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.14) !important;
+    box-sizing: border-box !important;
+}
+[data-testid="stLinkButton"] a p, [data-testid="stLinkButton"] a span,
+.gc-launch-btn span, .gc-launch-btn ruby, .gc-launch-btn rt {
+    color: #FFFFFF !important;
+}
+.gc-launch-btn rt {
+    color: #DCFCE7 !important;
+}
+[data-testid="stLinkButton"] a:hover, .gc-launch-btn:hover {
+    background-color: #137333 !important;
+    color: #FFFFFF !important;
 }
 /* Tabs */
 button[data-baseweb="tab"] {
@@ -141,10 +200,17 @@ button[data-baseweb="tab"][aria-selected="true"] p {
     border-radius: 8px;
     padding: 8px 12px;
     font-size: 0.9rem;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
 }
 .status-bar span, .status-bar rt {
     color: #065F46 !important;
+}
+.gc-bar {
+    background-color: #F0FDF4;
+    border: 1.5px solid #86EFAC;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
 }
 /* Alerts high contrast */
 [data-testid="stAlert"] {
@@ -171,6 +237,25 @@ def r(text: str) -> str:
 
 def r_md(text: str):
     st.markdown(r(text), unsafe_allow_html=True)
+
+def render_classroom_button(label_markup: str, note_markup: str = ""):
+    """画面内にルビ付きの Google Classroom 起動ボタンを表示する"""
+    note_html = (
+        f'<div style="font-size:0.82rem; color:#166534 !important; text-align:center; margin-top:6px; line-height:1.6;">{r(note_markup)}</div>'
+        if note_markup
+        else ""
+    )
+    st.markdown(
+        f"""
+        <div class="gc-bar">
+            <a class="gc-launch-btn" href="{GOOGLE_CLASSROOM_URL}" target="_blank" rel="noopener noreferrer">
+                🏫&nbsp;{r(label_markup)}
+            </a>
+            {note_html}
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 # ------------------------------------------------------------------------------
 # LocalStorage Auto-Save Manager (Persists even after browser/tab is closed)
@@ -265,11 +350,11 @@ def clear_all_drafts():
 # ------------------------------------------------------------------------------
 st.markdown(
     f"""
-    <div style="background:#0F4C5C; color:#FFFFFF; padding:18px 20px; border-radius:12px; margin-bottom:14px;">
-        <div style="font-size:0.9rem; color:#E0F2FE !important; margin-bottom:4px;">
+    <div class="app-header">
+        <div class="app-header-sub">
             {r("[生活支援技術|せいかつしえんぎじゅつ]（90[分|ふん][座学|ざがく]）")}
         </div>
-        <h2 style="margin:0; color:#FFFFFF !important; font-size:1.45rem; line-height:1.5;">
+        <h2 style="margin:0; font-size:1.45rem; line-height:1.6;">
             {r("[社会関係|しゃかいかんけい]とICFの「[参加|さんか]」[学習|がくしゅう]アプリ")}
         </h2>
     </div>
@@ -284,6 +369,12 @@ else:
     status_txt = "[自動保存|じどうほぞん]ON — [入力|にゅうりょく]するとブラウザに[自動|じどう]で[保存|ほぞん]されます（[画面|がめん]を[閉|と]じても[復元|ふくげん][可能|かのう]）。"
 
 st.markdown(f'<div class="status-bar">💾 {r(status_txt)}</div>', unsafe_allow_html=True)
+
+# Always-accessible Google Classroom Launch Button (Top of App)
+render_classroom_button(
+    "Google Classroom を[起動|きどう]する",
+    "[資料確認|しりょうかくにん]や[課題提出|かだいていしゅつ]のとき、ここからいつでもGoogle Classroomを[開|ひら]けます（[入力内容|にゅうりょくないよう]は[自動保存|じどうほぞん]されます）。",
+)
 
 # Common Student Info
 with st.expander("👤 学生情報（がくせいじょうほう）を入力する", expanded=True):
@@ -593,7 +684,7 @@ with tab4:
     )
 
     st.divider()
-    r_md("#### 📤 [提出用|ていしゅつよう]テキストの[確認|かくにん]とコピー")
+    r_md("#### 📤 [提出|ていしゅつ]ステップ（①コピー → ②Google Classroomを[起動|きどう]）")
 
     # Validation check
     missing = []
@@ -647,7 +738,7 @@ with tab4:
 
     st.text_area("提出用プレビュー（確認用）", value=submission_text, height=220, disabled=True)
 
-    # Prominent Japanese Copy Button (JS Clipboard API)
+    # Step 1: Prominent Japanese Copy Button (JS Clipboard API)
     escaped_text = json.dumps(submission_text)
     components.html(
         f"""
@@ -664,7 +755,7 @@ with tab4:
                 cursor: pointer;
                 box-shadow: 0 2px 5px rgba(0,0,0,0.15);
             ">
-                📋 提出用テキストをコピーする（貼付け提出用）
+                📋 ① 提出用テキストをコピーする（貼付け提出用）
             </button>
             <div id="copyMsg" style="margin-top:8px; font-size:14px; font-weight:700; color:#065F46; text-align:center;"></div>
         </div>
@@ -672,7 +763,7 @@ with tab4:
             function copyText() {{
                 const text = {escaped_text};
                 navigator.clipboard.writeText(text).then(function() {{
-                    document.getElementById("copyMsg").innerText = "✅ コピーしました！Google Classroomに貼り付けて提出してください。";
+                    document.getElementById("copyMsg").innerText = "✅ コピーしました！下の緑色のボタンから Google Classroom を起動して貼り付けてください。";
                 }}).catch(function() {{
                     const ta = document.createElement("textarea");
                     ta.value = text;
@@ -688,22 +779,21 @@ with tab4:
         height=95,
     )
 
-    col_dl, col_gc = st.columns(2)
-    with col_dl:
-        fname = f"ICF参加_{st.session_state['student_class']}_{st.session_state['student_id'] or 'id'}.txt"
-        st.download_button(
-            "📄 TXTファイルで保存（ほぞん）",
-            data=submission_text.encode("utf-8"),
-            file_name=fname,
-            mime="text/plain",
-            use_container_width=True,
-        )
-    with col_gc:
-        st.link_button(
-            "🏫 Google Classroomを開く",
-            "https://classroom.google.com/",
-            use_container_width=True,
-        )
+    # Step 2: Prominent Google Classroom Launch Button right below copy button
+    render_classroom_button(
+        "② Google Classroom を[起動|きどう]して[提出|ていしゅつ]する",
+        "コピーした[文章|ぶんしょう]を[課題|かだい]に[貼|は]り[付|つ]けて[提出|ていしゅつ]してください。",
+    )
+
+    # Backup TXT download button
+    fname = f"ICF参加_{st.session_state['student_class']}_{st.session_state['student_id'] or 'id'}.txt"
+    st.download_button(
+        "📄 TXTファイルで保存（ほぞん）する（バックアップ用）",
+        data=submission_text.encode("utf-8"),
+        file_name=fname,
+        mime="text/plain",
+        use_container_width=True,
+    )
 
     st.divider()
     with st.expander("⚠️ 入力をすべてリセットする（やり直すとき）"):
