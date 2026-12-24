@@ -1,6 +1,8 @@
 import json
 import re
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
+
+JST = timezone(timedelta(hours=9))
 import streamlit as st
 import streamlit.components.v1 as components
 
@@ -323,7 +325,7 @@ if HAS_LS and not st.session_state["ls_restored"] and not st.session_state["user
 def save_draft():
     """Automatically save all fields to browser localStorage."""
     st.session_state["user_edited"] = True
-    now_str = datetime.now().strftime("%H:%M:%S")
+    now_str = datetime.now(JST).strftime("%H:%M:%S")
     st.session_state["last_saved_at"] = now_str
     payload = {k: st.session_state.get(k, FIELD_DEFAULTS[k]) for k in FIELD_DEFAULTS.keys()}
     payload["_saved_at"] = now_str
@@ -423,7 +425,7 @@ with tab1:
         f"""
         <div class="card-orange">
             <strong>{r("【[事例|じれい]：Aさん（78[歳|さい]・[男性|だんせい]）】")}</strong><br>
-            {r("・[妻|つま]（75[歳|さい]）と[2人|ふたり][暮|ぐ]らし。[半年|はんとし][前|まえ]に[脳梗塞|のうこうそく]を[発症|はっしょう]し、[左片麻痺|ひだりかたまひ]がある。")}<br>
+            {r("・[妻|つま]（75[歳|さい]）と2[人|にん][暮|く]らし。[半年|はんとし][前|まえ]に[脳梗塞|のうこうそく]を[発症|はっしょう]し、[左片麻痺|ひだりかたまひ]がある。")}<br>
             {r("・[会話|かいわ]や[認知機能|にんちきのう]は[良好|りょうこう]。[杖|つえ]で[屋内|おくない]は[歩|ある]けるが、[屋外|おくがい]の[長距離|ちょうきょり]は[不安|ふあん]。[玄関|げんかん]に30cmの[段差|だんさ]がある。")}<br>
             {r("・[元|もと][町内会長|ちょうないかいちょう]で[世話好|せわず]き。[毎週水曜日|まいしゅうすいようび]の[公民館|こうみんかん]の[囲碁|いご]クラブが[生|い]きがいだった。")}<br>
             {r("・[退院後|たいいんご]は「[迷惑|めいわく]をかけたくない」と[外出|がいしゅつ]を[遠慮|えんりょ]し、[家|いえ]でテレビばかり[見|み]て[笑顔|えがお]が[減|へ]った。")}<br>
@@ -703,7 +705,7 @@ with tab4:
 クラス：{st.session_state['student_class']}
 学籍番号：{st.session_state['student_id']}
 氏名：{st.session_state['student_name']}
-提出日時：{datetime.now().strftime('%Y-%m-%d %H:%M')}
+提出日時：{datetime.now(JST).strftime('%Y-%m-%d %H:%M')}
 
 ■ 1. 事例検討ワークシート（Aさん）
 [Q1 強み]
