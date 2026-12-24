@@ -274,6 +274,7 @@ except Exception:
 
 FIELD_DEFAULTS = {
     "student_class": "選択してください",
+    "student_group": "個人ワーク",
     "student_id": "",
     "student_name": "",
     "ws_strength": "",
@@ -380,7 +381,7 @@ render_classroom_button(
 
 # Common Student Info
 with st.expander("👤 学生情報（がくせいじょうほう）を入力する", expanded=True):
-    col1, col2, col3 = st.columns([1, 1.2, 1.3])
+    col1, col2 = st.columns(2)
     with col1:
         st.selectbox(
             "クラス",
@@ -389,13 +390,21 @@ with st.expander("👤 学生情報（がくせいじょうほう）を入力す
             on_change=save_draft,
         )
     with col2:
+        st.selectbox(
+            "班・ワーク形式（はん・わーくけいしき）",
+            ["個人ワーク", "1班", "2班", "3班", "4班", "5班", "6班", "7班"],
+            key="student_group",
+            on_change=save_draft,
+        )
+    col3, col4 = st.columns(2)
+    with col3:
         st.text_input(
             "学籍番号（がくせきばんごう）",
             placeholder="例：926xxxx",
             key="student_id",
             on_change=save_draft,
         )
-    with col3:
+    with col4:
         st.text_input(
             "氏名・ニックネーム（しめい）",
             placeholder="例：タロウ",
@@ -440,7 +449,6 @@ with tab1:
         "Q1入力欄",
         label_visibility="collapsed",
         height=90,
-        placeholder="例：会話や認知機能が良好、屋内は杖で歩ける、囲碁が好き、地域に仲間がいる…",
         key="ws_strength",
         on_change=save_draft,
     )
@@ -450,7 +458,6 @@ with tab1:
         "Q2入力欄",
         label_visibility="collapsed",
         height=90,
-        placeholder="例：囲碁クラブに行けなくなった、外出を遠慮して閉じこもりがちになっている…",
         key="ws_restriction",
         on_change=save_draft,
     )
@@ -462,7 +469,6 @@ with tab1:
         "Q3入力欄",
         label_visibility="collapsed",
         height=85,
-        placeholder="例：玄関に手すりや踏み台を設置する、屋外用の杖や車いすを検討する…",
         key="ws_physical_env",
         on_change=save_draft,
     )
@@ -472,7 +478,6 @@ with tab1:
         "Q4入力欄",
         label_visibility="collapsed",
         height=85,
-        placeholder="例：囲碁仲間に送迎や自宅対局を相談する、妻の不安を聞いて一緒に安全対策を考える…",
         key="ws_human_env",
         on_change=save_draft,
     )
@@ -482,7 +487,6 @@ with tab1:
         "Q5入力欄",
         label_visibility="collapsed",
         height=85,
-        placeholder="例：囲碁ができる通所介護（デイサービス）を利用する、移動支援サービスを調べる…",
         key="ws_system_env",
         on_change=save_draft,
     )
@@ -660,7 +664,6 @@ with tab4:
         "振り返り1",
         label_visibility="collapsed",
         height=95,
-        placeholder="例：「活動」と「参加」の違いがわかった。介助だけでなく社会とのつながりを支えることが大切だと感じた。",
         key="ref_learned",
         on_change=save_draft,
     )
@@ -670,7 +673,6 @@ with tab4:
         "振り返り2",
         label_visibility="collapsed",
         height=95,
-        placeholder="例：利用者さんの昔の趣味や役割を聞いて、できることを参加につなげる声かけをしたい。",
         key="ref_practice",
         on_change=save_draft,
     )
@@ -680,7 +682,6 @@ with tab4:
         "振り返り3",
         label_visibility="collapsed",
         height=80,
-        placeholder="例：制度的環境の具体的なサービスをもっと知りたい。",
         key="ref_question",
         on_change=save_draft,
     )
@@ -703,6 +704,7 @@ with tab4:
     # Build submission text
     submission_text = f"""【生活支援技術｜社会関係とICFの「参加」 提出課題】
 クラス：{st.session_state['student_class']}
+班・ワーク形式：{st.session_state['student_group']}
 学籍番号：{st.session_state['student_id']}
 氏名：{st.session_state['student_name']}
 提出日時：{datetime.now(JST).strftime('%Y-%m-%d %H:%M')}
